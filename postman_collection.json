@@ -1,0 +1,124 @@
+{
+	"info": {
+		"name": "Appointment Booking System",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Create Doctor Availability",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"doctor_id\": 1,\n    \"date\": \"2024-03-20\",\n    \"start_time\": \"09:00\",\n    \"end_time\": \"17:00\",\n    \"slot_duration\": 30\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/doctor-availability",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "doctor-availability"]
+				}
+			}
+		},
+		{
+			"name": "Get Available Slots",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/api/appointments/available-slots?doctor_id=1&date=2024-03-20",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "appointments", "available-slots"],
+					"query": [
+						{
+							"key": "doctor_id",
+							"value": "1"
+						},
+						{
+							"key": "date",
+							"value": "2024-03-20"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "Book Appointment",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"doctor_id\": 1,\n    \"patient_id\": 1,\n    \"date\": \"2024-03-20\",\n    \"start_time\": \"09:00\",\n    \"end_time\": \"09:30\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/appointments/book",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "appointments", "book"]
+				}
+			}
+		},
+		{
+			"name": "Cancel Appointment",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"cancellation_reason\": \"Patient unavailable\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/appointments/1/cancel",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "appointments", "1", "cancel"]
+				}
+			}
+		},
+		{
+			"name": "Reschedule Appointment",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"date\": \"2024-03-21\",\n    \"start_time\": \"10:00\",\n    \"end_time\": \"10:30\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/appointments/1/reschedule",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "appointments", "1", "reschedule"]
+				}
+			}
+		}
+	]
+}

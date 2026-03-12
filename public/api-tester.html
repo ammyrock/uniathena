@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Booking API Tester</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 1200px; margin: 20px auto; padding: 20px; }
+        .section { background: #f5f5f5; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        button { background: #4CAF50; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; margin: 5px; }
+        button:hover { background: #45a049; }
+        .response { background: #fff; padding: 15px; margin-top: 10px; border: 1px solid #ddd; border-radius: 4px; white-space: pre-wrap; }
+        input, select { padding: 8px; margin: 5px; border: 1px solid #ddd; border-radius: 4px; }
+        h2 { color: #333; }
+        .error { color: red; }
+        .success { color: green; }
+    </style>
+</head>
+<body>
+    <h1>🏥 Appointment Booking System - API Tester</h1>
+    
+    <div class="section">
+        <h2>1. Create Doctor Availability</h2>
+        <input type="number" id="avail_doctor_id" placeholder="Doctor ID" value="1">
+        <input type="date" id="avail_date">
+        <input type="time" id="avail_start" value="09:00">
+        <input type="time" id="avail_end" value="17:00">
+        <input type="number" id="avail_duration" placeholder="Slot Duration (min)" value="30">
+        <button onclick="createAvailability()">Create Availability</button>
+        <div id="avail_response" class="response"></div>
+    </div>
+
+    <div class="section">
+        <h2>2. View Available Slots</h2>
+        <input type="number" id="slots_doctor_id" placeholder="Doctor ID" value="1">
+        <input type="date" id="slots_date">
+        <button onclick="getAvailableSlots()">Get Available Slots</button>
+        <div id="slots_response" class="response"></div>
+    </div>
+
+    <div class="section">
+        <h2>3. Book Appointment</h2>
+        <input type="number" id="book_doctor_id" placeholder="Doctor ID" value="1">
+        <input type="number" id="book_patient_id" placeholder="Patient ID" value="1">
+        <input type="date" id="book_date">
+        <input type="time" id="book_start" value="09:00">
+        <input type="time" id="book_end" value="09:30">
+        <button onclick="bookAppointment()">Book Appointment</button>
+        <div id="book_response" class="response"></div>
+    </div>
+
+    <div class="section">
+        <h2>4. Cancel Appointment</h2>
+        <input type="number" id="cancel_id" placeholder="Appointment ID" value="1">
+        <input type="text" id="cancel_reason" placeholder="Cancellation Reason" value="Patient unavailable">
+        <button onclick="cancelAppointment()">Cancel Appointment</button>
+        <div id="cancel_response" class="response"></div>
+    </div>
+
+    <div class="section">
+        <h2>5. Reschedule Appointment</h2>
+        <input type="number" id="reschedule_id" placeholder="Appointment ID" value="1">
+        <input type="date" id="reschedule_date">
+        <input type="time" id="reschedule_start" value="10:00">
+        <input type="time" id="reschedule_end" value="10:30">
+        <button onclick="rescheduleAppointment()">Reschedule Appointment</button>
+        <div id="reschedule_response" class="response"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+
+        // Set today's date on page load
+        window.onload = function() {
+            const today = new Date().toISOString().split('T')[0];
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const tomorrowStr = tomorrow.toISOString().split('T')[0];
+            
+            document.getElementById('avail_date').value = today;
+            document.getElementById('slots_date').value = today;
+            document.getElementById('book_date').value = today;
+            document.getElementById('reschedule_date').value = tomorrow;
+        };
+
+        async function createAvailability() {
+            const data = {
+                doctor_id: parseInt(document.getElementById('avail_doctor_id').value),
+                date: document.getElementById('avail_date').value,
+                start_time: document.getElementById('avail_start').value,
+                end_time: document.getElementById('avail_end').value,
+                slot_duration: parseInt(document.getElementById('avail_duration').value)
+            };
+            
+            const response = await fetch(`${API_BASE}/doctor-availability`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            document.getElementById('avail_response').innerHTML = JSON.stringify(result, null, 2);
+        }
+
+        async function getAvailableSlots() {
+            const doctorId = document.getElementById('slots_doctor_id').value;
+            const date = document.getElementById('slots_date').value;
+            
+            const response = await fetch(`${API_BASE}/appointments/available-slots?doctor_id=${doctorId}&date=${date}`);
+            const result = await response.json();
+            document.getElementById('slots_response').innerHTML = JSON.stringify(result, null, 2);
+        }
+
+        async function bookAppointment() {
+            const data = {
+                doctor_id: parseInt(document.getElementById('book_doctor_id').value),
+                patient_id: parseInt(document.getElementById('book_patient_id').value),
+                date: document.getElementById('book_date').value,
+                start_time: document.getElementById('book_start').value,
+                end_time: document.getElementById('book_end').value
+            };
+            
+            const response = await fetch(`${API_BASE}/appointments/book`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            document.getElementById('book_response').innerHTML = JSON.stringify(result, null, 2);
+        }
+
+        async function cancelAppointment() {
+            const id = document.getElementById('cancel_id').value;
+            const data = {
+                cancellation_reason: document.getElementById('cancel_reason').value
+            };
+            
+            const response = await fetch(`${API_BASE}/appointments/${id}/cancel`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            document.getElementById('cancel_response').innerHTML = JSON.stringify(result, null, 2);
+        }
+
+        async function rescheduleAppointment() {
+            const id = document.getElementById('reschedule_id').value;
+            const data = {
+                date: document.getElementById('reschedule_date').value,
+                start_time: document.getElementById('reschedule_start').value,
+                end_time: document.getElementById('reschedule_end').value
+            };
+            
+            const response = await fetch(`${API_BASE}/appointments/${id}/reschedule`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            document.getElementById('reschedule_response').innerHTML = JSON.stringify(result, null, 2);
+        }
+    </script>
+</body>
+</html>
