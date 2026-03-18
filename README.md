@@ -33,7 +33,7 @@ A backend API system for managing doctor appointments with patients.
 ### 1. Clone the repository
 ```bash
 git clone <your-repo-url>
-cd appointment-booking-system
+cd uniathena
 ```
 
 ### 2. Install dependencies
